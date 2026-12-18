@@ -38,9 +38,9 @@ EN: dict[str, str] = {
         "Choose a couple of options and where to save the .cia.",
     "Se crea PuebloCTR.cia (unos 3,5 GB), listo para instalar con FBI (o por Wi-Fi con un QR).":
         "PuebloCTR.cia is created (about 3.5 GB), ready to install with FBI (or over Wi-Fi with a QR code).",
-    "Necesitas tu propia copia del juego: edición europea (G4BP08) o americana (G4BE08). Lo que sale de tus discos "
-    "es solo para tu consola: no se comparte.":
-        "You need your own copy of the game: the European (G4BP08) or US (G4BE08) edition. What comes out of your "
+    "Necesitas tu propia copia del juego: edición europea (G4BP08), americana (G4BE08) o japonesa (G4BJ08). Lo que "
+    "sale de tus discos es solo para tu consola: no se comparte.":
+        "You need your own copy of the game: the European (G4BP08), US (G4BE08) or Japanese (G4BJ08) edition. What comes out of your "
         "discs is for your console only: don't share it.",
     "Empezar": "Start",
     "Salir": "Exit",
@@ -74,16 +74,14 @@ EN: dict[str, str] = {
     "Ese formato comprimido no se lee: conviértelo a ISO o RVZ con Dolphin.":
         "That compressed format can't be read: convert it to ISO or RVZ with Dolphin.",
     "No se puede leer: {err}": "Can't read it: {err}",
-    "Es la edición de {ed} ({id}): solo valen la europea y la americana.":
-        "It's the {ed} edition ({id}): only the European and US editions work.",
     "Ese disco no es el del juego: {name}.": "That disc isn't the game: {name}.",
     "Número de disco raro ({n}).": "Unexpected disc number ({n}).",
     "Disco {n} · {ed} ({id}) · {kind}": "Disc {n} · {ed} ({id}) · {kind}",
     "parece recortado: puede que falten archivos.": "it looks trimmed: some files may be missing.",
     "Elige la imagen del disco 1.": "Choose the disc 1 image.",
     "Las dos imágenes son el disco {n}.": "Both images are disc {n}.",
-    "Los discos son de ediciones distintas (uno europeo y otro americano).":
-        "The discs are from different editions (one European and one US).",
+    "Los discos son de ediciones distintas ({a} y {b}): tienen que ser de la misma.":
+        "The discs are from different editions ({a} and {b}): both must be the same one.",
     "Falta el disco 1: el juego arranca de él.": "Disc 1 is missing: the game starts from it.",
     "{ed}: solo el disco 1. Se puede jugar hasta que el juego pida el disco 2 (la isla).":
         "{ed}: disc 1 only. You can play until the game asks for disc 2 (the island).",
@@ -184,8 +182,8 @@ EN: dict[str, str] = {
     "Has elegido dos veces el mismo disco.": "You chose the same disc twice.",
     "Los discos son de ediciones distintas.": "The discs are from different editions.",
     "Falta el disco 1.": "Disc 1 is missing.",
-    "Esa edición no la juega esta versión (solo Europa G4BP08 y EE. UU. G4BE08).":
-        "This version doesn't play that edition (only Europe G4BP08 and US G4BE08).",
+    "Esa edición no la juega esta versión (solo Europa G4BP08, EE. UU. G4BE08 y Japón G4BJ08).":
+        "This version doesn't play that edition (only Europe G4BP08, US G4BE08 and Japan G4BJ08).",
     "ffmpeg no pudo convertir un vídeo (¿es una versión con libx264?).":
         "ffmpeg couldn't convert a movie (is it a build with libx264?).",
     "Un nombre de archivo no cabe en FAT32 (la SD).": "A file name doesn't fit in FAT32 (the SD card).",

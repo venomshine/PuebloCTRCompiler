@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$(pwd)
 PUEBLO_URL=https://github.com/lonelyversemaker/PuebloCTR.git
-PUEBLO_REF=${PUEBLO_REF:-02306866b2ebe4ebdea22493d6ea56ecd4901a2c}  # v0.1.0-beta1
+PUEBLO_REF=${PUEBLO_REF:-06dc2818389a919bffa099e6edcc14c7a594d912}  # v0.2.1
 VERSION=$(python3 -c "import sys; sys.path.insert(0, 'tools'); from pueblo3ds import PUEBLO_VERSION; print(PUEBLO_VERSION)")
 
 P=${1:-$ROOT/build/PuebloCTR}

@@ -27,7 +27,7 @@ De la [última versión](https://github.com/venomshine/PuebloCTRCompiler/release
 No instala nada ni pide Python: lleva dentro todo lo que necesita.
 
 **Necesitas:**
-- **Tus propios discos** de Resident Evil 4 para GameCube, edición europea (G4BP08) o americana (G4BE08), como imágenes ISO, GCM o RVZ de Dolphin.
+- **Tus propios discos** de Resident Evil 4 para GameCube, edición europea (G4BP08), americana (G4BE08) o japonesa (G4BJ08), como imágenes ISO, GCM o RVZ de Dolphin.
 - **Windows 10/11** de 64 bits, o **Linux** de 64 bits (probado en Debian 12 y Fedora 40).
 - Unos **7 GB libres** en el disco del PC mientras se crea el `.cia`. Al final solo queda el `.cia`, de unos 3,5 GB.
 - Una **New 3DS, New 3DS XL o New 2DS XL** con homebrew y FBI (por ejemplo, con [3ds.hacks.guide](https://3ds.hacks.guide/)). Las 3DS y 2DS antiguas no pueden con el juego.
@@ -46,7 +46,8 @@ Hacen falta unos 3,5 GB libres en la SD. Cuando esté instalado, puedes borrar e
 
 ## Funciones
 
-- **Un solo archivo:** el juego, el pack de texturas y los vídeos van dentro del `.cia`. En la SD solo se guardan tus partidas y tus ajustes (en `sd:/3ds/pueblo/`).
+- **Un solo archivo:** el juego, el pack de texturas y los vídeos van dentro del `.cia`. En la SD solo se guardan tus partidas, tus ajustes y unos archivos pequeños que el juego crea la primera vez (en `sd:/3ds/pueblo/`).
+- **Lista de texturas por adelantado:** el `.cia` lleva también la lista con la que la consola lee las texturas de cada zona antes de que hagan falta (menos tirones al entrar en una sala).
 - **Comprueba tus discos** antes de empezar: si es la edición correcta, si falta uno o están cambiados, y si el formato no sirve (te dice cómo convertirlo con Dolphin).
 - **Tus partidas de GameCube** (`.gci` / `.gcs`) van dentro del `.cia` y pasan a la SD la primera vez que abres el juego. Si ya tienes partidas en la consola, no se tocan.
 - **ffmpeg con un botón:** lo busca en tu PC y, si no lo tienes, lo descarga.
@@ -58,7 +59,7 @@ Hacen falta unos 3,5 GB libres en la SD. Cuando esté instalado, puedes borrar e
 
 ## Qué cambia respecto a PuebloCTR
 
-Con PuebloCTR tal cual, hay que copiar a la SD una carpeta de unos 3,5 GB que hace PuebloPrep e instalar su `.cia` aparte. Aquí va todo en el `.cia`. Por lo demás, es el mismo juego: PuebloCTR v0.1.0-beta1, con sus ajustes y sus controles.
+Con PuebloCTR tal cual, hay que copiar a la SD una carpeta de unos 3,5 GB que hace PuebloPrep e instalar su `.cia` aparte. Aquí va todo en el `.cia`. Por lo demás, es el mismo juego: PuebloCTR v0.2.1, con sus ajustes y sus controles.
 
 ## Antes de actualizar
 
@@ -115,7 +116,7 @@ Sin ventana (para pruebas): `PuebloCTR.exe build disco1.rvz disco2.rvz -o Pueblo
 
 **Download** from the [latest release](https://github.com/venomshine/PuebloCTRCompiler/releases/latest): `PuebloCTR.exe` for Windows, or `PuebloCTR-Linux.tar.gz` for Linux (unpack it and run `./PuebloCTR/PuebloCTR` from a terminal). It installs nothing and needs no Python.
 
-**You need:** your own Resident Evil 4 GameCube discs, European (G4BP08) or US (G4BE08) edition, as ISO, GCM or Dolphin RVZ images; Windows 10/11 64-bit or 64-bit Linux (tested on Debian 12 and Fedora 40); about 7 GB free on your PC while the `.cia` is made; and a New 3DS, New 3DS XL or New 2DS XL with homebrew and FBI.
+**You need:** your own Resident Evil 4 GameCube discs, European (G4BP08), US (G4BE08) or Japanese (G4BJ08) edition, as ISO, GCM or Dolphin RVZ images; Windows 10/11 64-bit or 64-bit Linux (tested on Debian 12 and Fedora 40); about 7 GB free on your PC while the `.cia` is made; and a New 3DS, New 3DS XL or New 2DS XL with homebrew and FBI.
 
 **How to use it:** open the program (the language selector is at the top right: English or Spanish), pick your two disc images, choose your options (texture pack, movies, your GameCube saves, where to save the `.cia`) and press **Create the .cia**. Then copy it to the SD card and install it with FBI, or install it over Wi-Fi with the QR code (FBI → *Remote Install* → *Scan QR Code*). You need about 3.5 GB free on the SD card. Your saves and settings stay in `sd:/3ds/pueblo/`, and your GameCube saves come along inside the `.cia` if you add them.
 

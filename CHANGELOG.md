@@ -1,5 +1,20 @@
 # Cambios
 
+## 0.2.0 — 18 de diciembre de 2026
+
+Para **PuebloCTR v0.2.1**. Hay que volver a crear el `.cia` con este `PuebloCTR.exe`: el pack de texturas de la versión
+anterior no vale para el motor nuevo. Tus partidas en la SD no se tocan.
+
+- Lo nuevo de PuebloCTR desde v0.1.0-beta1 va dentro: combates y escenas con mucho movimiento más fluidos (usa la
+  memoria extra de la New 3DS), el maletín y el inventario en la pantalla de abajo, cuatro armas en la cruceta, la
+  opción de brillo del juego, mapeo de botones, puntería con giroscopio sin deriva, trucos, chino simplificado en la
+  pantalla de abajo y muchas correcciones (agua que faltaba, cuelgues y bloqueos).
+- **La edición japonesa (G4BJ08)** ya se acepta, como la europea y la americana. Sus partidas `.gci` también.
+- **Texturas por adelantado:** PuebloPrep crea ahora `textures.pre` (qué texturas lee la consola antes de entrar en
+  cada zona). Va dentro del `.cia` y el motor la lee de su romfs.
+- `patches/unico-cia.patch` rehecho para PuebloCTR v0.2.1 (y con la lista de texturas desde el romfs).
+- Si eliges discos de dos ediciones distintas, ahora dice cuáles son.
+
 ## 0.1.0 — 17 de noviembre de 2026
 
 Primera versión, para PuebloCTR v0.1.0-beta1 (el port de Resident Evil 4 de GameCube a la New 3DS).

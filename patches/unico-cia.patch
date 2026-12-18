@@ -1,8 +1,8 @@
 diff --git a/overlay/port/whole/3ds/gx_3ds.cpp b/overlay/port/whole/3ds/gx_3ds.cpp
-index cad9c59..fa556f3 100644
+index 8d5c249..929f182 100644
 --- a/overlay/port/whole/3ds/gx_3ds.cpp
 +++ b/overlay/port/whole/3ds/gx_3ds.cpp
-@@ -569,6 +569,7 @@ void finishTexture(Texture* tex, const u8* texels)
+@@ -924,6 +924,7 @@ void finishTexture(Texture* tex, const u8* texels)
  // a run) for the next pack.
  const char kMissPath[] = "sdmc:/3ds/pueblo/texmiss.dump";
  Handle gPakFile;
@@ -10,7 +10,7 @@ index cad9c59..fa556f3 100644
  re4pica::PakHead gPakHead;
  // (2026-11-08) The index on the SD card: here the first key of each block of kPakBlock entries (all-7's whole index was
  // 154 KB of the C heap and grows with the languages and the disc's textures); a block read when looked in (1 KB),
-@@ -615,17 +616,65 @@ bool pakUsable()
+@@ -974,17 +975,65 @@ bool pakUsable()
      return gPakCount != 0 && gPakHead.mask == o.mask && gPakHead.mipmaps == (u32) o.mipmaps;
  }
  
@@ -79,16 +79,16 @@ index cad9c59..fa556f3 100644
                gPakHead.magic == re4pica::kPakMagic && gPakHead.version == re4pica::kPakVersion;
      if (ok) {
          // the index read once by pieces (64 KB for the moment), each block's first key kept; in order, or not used
-@@ -638,7 +687,7 @@ void openPak(const char* path)
-         for (u32 at = 0; ok && at < gPakHead.count; at += piece) {
+@@ -1002,7 +1051,7 @@ void openPak(const char* path)
              const u32 n = gPakHead.count - at < piece ? gPakHead.count - at : piece;
              const u32 bytes = n * sizeof(re4pica::PakEntry);
+             re4pica::PakEntry* into = gPakAll ? gPakAll + at : buf.data();
 -            ok = R_SUCCEEDED(FSFILE_Read(gPakFile, &read, (u64) gPakHead.indexOffset + (u64) at * sizeof(re4pica::PakEntry),
 +            ok = R_SUCCEEDED(FSFILE_Read(gPakFile, &read, gPakBase + gPakHead.indexOffset + (u64) at * sizeof(re4pica::PakEntry),
-                                          buf.data(), bytes)) &&
+                                          into, bytes)) &&
                   read == bytes;
-             for (u32 i = 0; ok && i < n; i++) {
-@@ -702,7 +751,7 @@ const re4pica::PakEntry* inPak(u64 key)
+             if (ok && gPakAll) {
+@@ -1084,7 +1133,7 @@ const re4pica::PakEntry* inPak(u64 key)
          const u32 bytes = n * sizeof(re4pica::PakEntry);
          c->block = ~0u;
          if (R_FAILED(FSFILE_Read(gPakFile, &read,
@@ -97,7 +97,7 @@ index cad9c59..fa556f3 100644
              read != bytes) {
              return nullptr;
          }
-@@ -741,7 +790,7 @@ Texture* loadPacked(const re4pica::PakEntry& e)
+@@ -1123,7 +1172,7 @@ Texture* loadPacked(const re4pica::PakEntry& e)
      const u32 from = skip ? (u32) re4pica::totalBytes(pack, fullW, fullH, skip - 1) : 0;
      const u32 bytes = C3D_TexCalcTotalSize(tex->tex.size, tex->tex.maxLevel);
      u32 read = 0;
@@ -106,11 +106,75 @@ index cad9c59..fa556f3 100644
      if (R_FAILED(r) || read != bytes) {
          static u32 lines;
          if (lines++ < 8) {
+@@ -1158,6 +1207,23 @@ const u32 kPreMaxAge = 900;         // pictures: a file's list older than that i
+ u32 kPreSpare = 3u << 20;     // linear memory left free by reading ahead (stage98: RE4_3DS_TEXPRELOAD_SPARE, KB; 3072:
+                               // r118 18 slow frames against 29 with 1024 - the game's own textures need the room)
+ const char kPrePath[] = "/3ds/pueblo/textures.pre";
++// (PuebloCTR.exe) RE4_3DS_TEXPRE: the list on the SD card (kPrePath, as before) or in the title's romfs
++// ("romfs:/textures.pre", found once by openRomfsFile; then opened raw and read at gPreBase, as the pack)
++const char* gPrePath = kPrePath;
++bool gPreRomfs;
++u64 gPreBase;
++bool openPreFile(Handle* file)
++{
++    static const u32 zeros[3] = {0, 0, 0};
++    const FS_Path binary = {PATH_BINARY, sizeof(zeros), zeros};
++    if (R_FAILED(gPreRomfs ? FSUSER_OpenFileDirectly(file, ARCHIVE_ROMFS, fsMakePath(PATH_EMPTY, ""), binary, FS_OPEN_READ, 0)
++                           : FSUSER_OpenFileDirectly(file, ARCHIVE_SDMC, fsMakePath(PATH_EMPTY, ""),
++                                                     fsMakePath(PATH_ASCII, gPrePath), FS_OPEN_READ, 0))) {
++        *file = 0;
++        return false;
++    }
++    return true;
++}
+ int gPreOn;
+ Handle gPreFile;
+ PreHead gPreHead;
+@@ -1202,19 +1268,19 @@ void openPreList()
+         gPreOn = 0;
+         return;
+     }
+-    const char* path = kPrePath;
++    const char* path = getenv("RE4_3DS_TEXPRE");
++    path = path && *path ? path : kPrePath;
++    gPreRomfs = strncmp(path, "romfs:/", 7) == 0;
++    gPreBase = 0;
++    gPrePath = path + (strncmp(path, "sdmc:", 5) == 0 ? 5 : 0);
+     u32 read = 0;
+-    bool ok = R_SUCCEEDED(FSUSER_OpenFileDirectly(&gPreFile, ARCHIVE_SDMC, fsMakePath(PATH_EMPTY, ""),
+-                                                  fsMakePath(PATH_ASCII, path), FS_OPEN_READ, 0));
+-    if (!ok) {
+-        gPreFile = 0;
+-    }
+-    ok = ok && R_SUCCEEDED(FSFILE_Read(gPreFile, &read, 0, &gPreHead, sizeof(gPreHead))) && read == sizeof(gPreHead) &&
++    bool ok = gPreRomfs ? openRomfsFile(path + 7, &gPreFile, &gPreBase) : openPreFile(&gPreFile);
++    ok = ok && R_SUCCEEDED(FSFILE_Read(gPreFile, &read, gPreBase, &gPreHead, sizeof(gPreHead))) && read == sizeof(gPreHead) &&
+          gPreHead.magic == kPreMagic && gPreHead.version == 1 && gPreHead.files < 65536;
+     if (ok) {
+         gPreFiles.resize(gPreHead.files);
+         const u32 bytes = gPreHead.files * sizeof(PreFile);
+-        ok = R_SUCCEEDED(FSFILE_Read(gPreFile, &read, sizeof(gPreHead), gPreFiles.data(), bytes)) && read == bytes;
++        ok = R_SUCCEEDED(FSFILE_Read(gPreFile, &read, gPreBase + sizeof(gPreHead), gPreFiles.data(), bytes)) && read == bytes;
+     }
+     if (gPreFile) {  // (not kept open: the system's places for open files are few - the HOME menu's panic, 71a4b9a1)
+         FSFILE_Close(gPreFile);
+@@ -1265,9 +1331,8 @@ bool preNextFile()
+     const u32 bytes = f->count * 8;
+     const u64 at = sizeof(PreHead) + (u64) gPreHead.files * sizeof(PreFile) + (u64) f->first * 8;
+     Handle file = 0;  // (opened for the read only, as the list at the start)
+-    const bool ok = R_SUCCEEDED(FSUSER_OpenFileDirectly(&file, ARCHIVE_SDMC, fsMakePath(PATH_EMPTY, ""),
+-                                                        fsMakePath(PATH_ASCII, kPrePath), FS_OPEN_READ, 0)) &&
+-                    R_SUCCEEDED(FSFILE_Read(file, &read, at, gPreKeys.data(), bytes)) && read == bytes;
++    const bool ok = openPreFile(&file) && R_SUCCEEDED(FSFILE_Read(file, &read, gPreBase + at, gPreKeys.data(), bytes)) &&
++                    read == bytes;
+     if (file) {
+         FSFILE_Close(file);
+     }
 diff --git a/overlay/port/whole/3ds/main_3ds.cpp b/overlay/port/whole/3ds/main_3ds.cpp
-index e1cabad..d3b5b52 100644
+index 1dc9b48..74ac24e 100644
 --- a/overlay/port/whole/3ds/main_3ds.cpp
 +++ b/overlay/port/whole/3ds/main_3ds.cpp
-@@ -193,6 +193,19 @@ __attribute__((constructor(101))) void readSettings()
+@@ -262,6 +262,20 @@ __attribute__((constructor(101))) void readSettings()
      for (const char* const* d = kDefaults; *d; d++) {
          setting(*d);
      }
@@ -122,6 +186,7 @@ index e1cabad..d3b5b52 100644
 +        if (stat("romfs:/data/disc0", &st) == 0 && S_ISDIR(st.st_mode)) {
 +            setting("RE4_DATA_DIR=romfs:/data");
 +            setting("RE4_3DS_TEXPAK=romfs:/textures.pak");
++            setting("RE4_3DS_TEXPRE=romfs:/textures.pre");
 +            setting("RE4_3DS_MOVIEDIR=romfs:/movie");
 +        } else {
 +            romfsExit();
@@ -130,7 +195,7 @@ index e1cabad..d3b5b52 100644
  #if !RE4_3DS_RELEASE  // (R1) not in the release: the settings screen before the gameplay instead (R2)
      re4_3ds_settings_menu();  // L held at the start (or RE4_3DS_MENU=1): the menu writes the file first (6.6)
  #endif
-@@ -364,6 +377,28 @@ int main(void)
+@@ -511,6 +525,28 @@ int main(void)
      speedupReport();
      re4_3ds_log_fpscr("main thread (the game) at the start");
      mkdir("sdmc:/3ds/pueblo/saves", 0777);  // (R1) the release's memory card folder (there already: nothing)
@@ -160,10 +225,10 @@ index e1cabad..d3b5b52 100644
      if (!re4_3ds_check_data()) {  // (R3) the discs, the movies, the texture pack: before any thread of the game
          re4_3ds_check_exit();
 diff --git a/overlay/port/whole/3ds/movie_3ds.cpp b/overlay/port/whole/3ds/movie_3ds.cpp
-index e3ab04e..33a3418 100644
+index aafad95..7eed6e0 100644
 --- a/overlay/port/whole/3ds/movie_3ds.cpp
 +++ b/overlay/port/whole/3ds/movie_3ds.cpp
-@@ -231,8 +231,10 @@ int hwOpen(const char* fname)
+@@ -252,8 +252,10 @@ int hwOpen(const char* fname)
      if (dot) {
          *dot = 0;
      }
@@ -176,7 +241,7 @@ index e3ab04e..33a3418 100644
      gVideo = fopen(path, "rb");
      if (!gVideo) {
          re4_log("movie: %s: no %s, the CRI player", gName, path);
-@@ -246,7 +248,7 @@ int hwOpen(const char* fname)
+@@ -267,7 +269,7 @@ int hwOpen(const char* fname)
          gVideo = nullptr;
          return 0;
      }
@@ -186,10 +251,10 @@ index e3ab04e..33a3418 100644
      if (gSound) {
          setvbuf(gSound, nullptr, _IOFBF, 32 << 10);
 diff --git a/overlay/port/whole/3ds/startcheck_3ds.cpp b/overlay/port/whole/3ds/startcheck_3ds.cpp
-index 2b74995..7d7d971 100644
+index 2f9bb2c..dc7f038 100644
 --- a/overlay/port/whole/3ds/startcheck_3ds.cpp
 +++ b/overlay/port/whole/3ds/startcheck_3ds.cpp
-@@ -177,7 +177,8 @@ const int kMovieCount = (int) (sizeof(kMovies) / sizeof(kMovies[0]));
+@@ -178,7 +178,8 @@ const int kMovieCount = (int) (sizeof(kMovies) / sizeof(kMovies[0]));
  // the movies found in movie/ (one listing of the folder: an fopen each costs ~37 ms on the SD card)
  int moviesFound()
  {
@@ -199,7 +264,7 @@ index 2b74995..7d7d971 100644
      if (!d) {
          return 0;
      }
-@@ -315,7 +316,7 @@ extern "C" int re4_3ds_check_data(void)
+@@ -318,7 +319,7 @@ extern "C" int re4_3ds_check_data(void)
      if (!(pak && *pak == '0')) {
          char path[160];
          pak = pak ? pak : "/3ds/pueblo/textures.pak";

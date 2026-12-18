@@ -13,11 +13,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
-from pueblo3ds.discs import EDITIONS, OTHER_RE4  # noqa: E402
+from pueblo3ds.discs import EDITIONS  # noqa: E402
 from pueblo3ds.i18n import EN  # noqa: E402
 
 # _(variable): los textos que pueden llegar ahí
-INDIRECT = set(EDITIONS.values()) | set(OTHER_RE4.values())
+INDIRECT = set(EDITIONS.values())
 
 
 def keys_in_code() -> dict[str, str]:

@@ -18,8 +18,7 @@ RVZ_MAGIC = b"RVZ\x01"
 WIA_MAGIC = b"WIA\x01"
 WIA_DHEAD = 0x48 + 16  # la cabecera del disco dentro de un RVZ / WIA (tras wia_file_head_t y 4 campos)
 
-EDITIONS = {"G4BP08": "Europa", "G4BE08": "EE. UU."}
-OTHER_RE4 = {"G4BJ08": "Japón"}
+EDITIONS = {"G4BP08": "Europa", "G4BE08": "EE. UU.", "G4BJ08": "Japón"}
 
 
 @dataclass
@@ -77,9 +76,6 @@ def describe(d: Disc) -> tuple[bool, str, str]:
     """(valida, texto, nivel) para una imagen: nivel "ok", "warn" o "bad"."""
     if d.error:
         return False, d.error, "bad"
-    if d.game_id in OTHER_RE4:
-        return False, _("Es la edición de {ed} ({id}): solo valen la europea y la americana.",
-                        ed=_(OTHER_RE4[d.game_id]), id=d.game_id), "bad"
     if not d.edition:
         name = f"«{d.title}» ({d.game_id})" if d.title else d.game_id
         return False, _("Ese disco no es el del juego: {name}.", name=name), "bad"
@@ -105,7 +101,8 @@ def check_pair(first: Disc | None, second: Disc | None) -> tuple[bool, str, str]
         if a.disc_no == b.disc_no:
             return False, _("Las dos imágenes son el disco {n}.", n=a.disc_no + 1), "bad"
         if a.game_id != b.game_id:
-            return False, _("Los discos son de ediciones distintas (uno europeo y otro americano)."), "bad"
+            return False, _("Los discos son de ediciones distintas ({a} y {b}): tienen que ser de la misma.",
+                            a=_(a.edition), b=_(b.edition)), "bad"
     if not any(d.disc_no == 0 for d in discs):
         return False, _("Falta el disco 1: el juego arranca de él."), "bad"
     ed = _(discs[0].edition)

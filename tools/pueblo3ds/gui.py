@@ -444,7 +444,7 @@ class Wizard(tk.Tk):
                                _("Eliges un par de opciones y dónde guardar el .cia."),
                                _("Se crea PuebloCTR.cia (unos 3,5 GB), listo para instalar con FBI "
                                  "(o por Wi-Fi con un QR).")))
-        self._text(_("Necesitas tu propia copia del juego: edición europea (G4BP08) o americana (G4BE08). "
+        self._text(_("Necesitas tu propia copia del juego: edición europea (G4BP08), americana (G4BE08) o japonesa (G4BJ08). "
                      "Lo que sale de tus discos es solo para tu consola: no se comparte."), DIM, 9)
         self.next_btn.configure(text=_("Empezar"), state="normal", command=lambda: self._show(1))
 

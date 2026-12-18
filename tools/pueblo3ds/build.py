@@ -400,7 +400,7 @@ def _translate(err: str) -> str:
         ("given twice", _("Has elegido dos veces el mismo disco.")),
         ("different editions", _("Los discos son de ediciones distintas.")),
         ("disc 1 is missing", _("Falta el disco 1.")),
-        ("is not played by this beta", _("Esa edición no la juega esta versión (solo Europa G4BP08 y EE. UU. G4BE08).")),
+        ("is not played by this beta", _("Esa edición no la juega esta versión (solo Europa G4BP08, EE. UU. G4BE08 y Japón G4BJ08).")),
         ("ffmpeg could not", _("ffmpeg no pudo convertir un vídeo (¿es una versión con libx264?).")),
         ("FAT32", _("Un nombre de archivo no cabe en FAT32 (la SD).")),
         ("the card full", _("No se pudo escribir: ¿el disco o la SD están llenos?")),
